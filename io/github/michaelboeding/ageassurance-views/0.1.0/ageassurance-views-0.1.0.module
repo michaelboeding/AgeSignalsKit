@@ -1,0 +1,110 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "io.github.michaelboeding",
+    "module": "ageassurance-views",
+    "version": "0.1.0",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "8.13"
+    }
+  },
+  "variants": [
+    {
+      "name": "releaseVariantReleaseApiPublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-api"
+      },
+      "dependencies": [
+        {
+          "group": "com.google.android.material",
+          "module": "material",
+          "version": {
+            "requires": "1.13.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.2.20"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "ageassurance-views-0.1.0.aar",
+          "url": "ageassurance-views-0.1.0.aar",
+          "size": 4554,
+          "sha512": "adf6a0dfa1559ec7515ff53ae53eee066066bdac458cbfd5c05a2b8e9ea9835f1e4dc9abb6cae077dd66e1ad174c2de8af7ad1c513c161438ca94d992ca2acc4",
+          "sha256": "ae6caf2819bd51097a5a785e9185566aee38bdb61dcd51ffd6a48ae100e5df94",
+          "sha1": "fe721e3a8d48cd08cc0c65dff06349c55b87b3ac",
+          "md5": "a0bce18babc9327f623988171a078a5a"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseRuntimePublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "com.google.android.material",
+          "module": "material",
+          "version": {
+            "requires": "1.13.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.2.20"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "ageassurance-views-0.1.0.aar",
+          "url": "ageassurance-views-0.1.0.aar",
+          "size": 4554,
+          "sha512": "adf6a0dfa1559ec7515ff53ae53eee066066bdac458cbfd5c05a2b8e9ea9835f1e4dc9abb6cae077dd66e1ad174c2de8af7ad1c513c161438ca94d992ca2acc4",
+          "sha256": "ae6caf2819bd51097a5a785e9185566aee38bdb61dcd51ffd6a48ae100e5df94",
+          "sha1": "fe721e3a8d48cd08cc0c65dff06349c55b87b3ac",
+          "md5": "a0bce18babc9327f623988171a078a5a"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseSourcePublication",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "ageassurance-views-0.1.0-sources.jar",
+          "url": "ageassurance-views-0.1.0-sources.jar",
+          "size": 1805,
+          "sha512": "1c897fa3a4379fca5c4653a789aa6788cc98864924aabb40418e60f8b05a50e0644609c3f37726f5b424714b5c8f64ee55338fcbf6fd57b4007a7a9fa12892fa",
+          "sha256": "33de39c963208665c589753f77787670150d6b7baa729dac8be531f077a8c05a",
+          "sha1": "cccc46becf8e7e488f10b0c9cae25a5a8bd697e8",
+          "md5": "72ce681967687d52224b941f252ac9fc"
+        }
+      ]
+    }
+  ]
+}
