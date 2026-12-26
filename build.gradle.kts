@@ -10,7 +10,7 @@ plugins {
 
 subprojects {
     group = "io.github.michaelboeding"
-    version = "0.1.0"
+    version = "0.2.0"
 
     if (name != "demo") {
         apply(plugin = "com.android.library")
@@ -40,8 +40,8 @@ subprojects {
             val module = project.name
             val library = publications.create<MavenPublication>("release") {
                 pom {
-                    name.set("AgeAssuranceKit • $module")
-                    description.set("Privacy-conscious access to Google Play Age Signals for Android.")
+                    name.set("AgeAssuranceKit $module")
+                    description.set("Google Play age ranges for Kotlin apps.")
                     url.set("https://github.com/michaelboeding/AgeAssuranceKit-Android")
                     licenses {
                         license {

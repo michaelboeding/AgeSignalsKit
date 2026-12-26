@@ -1,127 +1,89 @@
 # AgeAssuranceKit for Android
 
-**Request an age range from Google Play with one Kotlin call.** Get an explicit result for a shared range, a decline, a pending verification or an unavailable service. Add a native sheet only where it helps.
+Request an age range from Google Play in Kotlin. The core library checks whether mandatory sharing applies, requests access and reads the range only when Play reports `SHARED`.
 
-[Why use this?](docs/WHY.md) · [Install](#install) · [Quick start](#quick-start) · [Compose and Views](#optional-sheets) · [Sample app](demo) · [Swift version](https://github.com/michaelboeding/AgeAssuranceKit-Swift)
-
-| Version | Minimum | Google API | License |
-| --- | --- | --- | --- |
-| 0.1.0 | Android 7.0 · API 24 | Play Age Signals 0.0.6 (beta) | [MIT](LICENSE) |
-
-The core library checks for mandatory sharing, requests access and reads bounds only after a shared response. It does not persist results, collect birthdays, retain install IDs or include analytics. The UI modules are optional.
-
-> [!IMPORTANT]
-> Start with `DISABLED`. Only enable requests after confirming the app and use case are covered. Play's regional flag cannot decide that for you. Follow the [Play Age Signals terms](https://developer.android.com/google/play/age-signals/overview). Never use a signal for advertising, profiling or analytics.
+[When to use it](docs/WHY.md) · [Example app](demo/src/main/kotlin/io/github/michaelboeding/ageassurance/demo/DemoActivity.kt) · [Swift version](https://github.com/michaelboeding/AgeAssuranceKit-Swift) · [MIT](LICENSE)
 
 ## Install
 
-**1.** In `settings.gradle.kts`, add the versioned Maven repository inside your existing `dependencyResolutionManagement.repositories` block. This public URL pins the generated files to a commit on the [maven branch](https://github.com/michaelboeding/AgeAssuranceKit-Android/tree/maven). No credentials are needed.
+Add the pinned Maven repository to your existing `settings.gradle.kts` repositories.
 
 ```kotlin
 dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
-        maven("https://raw.githubusercontent.com/michaelboeding/AgeAssuranceKit-Android/7aa9d0e861455cfcd505769928531e82c9956745/") {
+        maven("https://raw.githubusercontent.com/michaelboeding/AgeAssuranceKit-Android/a427ebb10e4d6efcfe510eeb9ae4bc6aa59c5496/") {
             content { includeGroup("io.github.michaelboeding") }
         }
     }
 }
 ```
 
-**2.** In the app's `build.gradle.kts`, start with the core library. Include either UI module as needed.
+Add the core library to your app’s `build.gradle.kts`. The two UI modules are optional.
 
 ```kotlin
 dependencies {
-    implementation("io.github.michaelboeding:ageassurance:0.1.0")
+    implementation("io.github.michaelboeding:ageassurance:0.2.0")
 
-    // Optional. Use the Compose plugin and enable Compose for this module.
-    implementation("io.github.michaelboeding:ageassurance-compose:0.1.0")
-    // Optional. Use a Material 3 host theme for the XML sheet.
-    implementation("io.github.michaelboeding:ageassurance-views:0.1.0")
+    // Optional UI
+    implementation("io.github.michaelboeding:ageassurance-compose:0.2.0")
+    implementation("io.github.michaelboeding:ageassurance-views:0.2.0")
 }
 ```
 
-Use AndroidX, Kotlin 2.2.20, compile SDK 36 and JDK 17 for the reference build. The published Google 0.0.6 AAR declares minSdk 24. Do not override its manifest minimum. The [release](https://github.com/michaelboeding/AgeAssuranceKit-Android/releases/tag/0.1.0) also includes a Maven ZIP. To use the ZIP, extract it and replace the URL with the local directory containing `io/`. Gradle resolves upstream dependencies from Google and Maven Central.
+Requires AndroidX and API 24+ with Play Age Signals 0.0.6. The sample builds with JDK 17, Kotlin 2.2.20 and compile SDK 36. For a local install, extract the [Maven ZIP](https://github.com/michaelboeding/AgeAssuranceKit-Android/releases/tag/0.2.0) and replace the repository URL with the directory containing `io/`.
 
-## Quick start
+## Use a delegate
 
-Use a visible, attached Activity and a lifecycle-bound coroutine. A Compose screen can pass the host Activity to the same function. Do not call on every recomposition.
+Call from a visible activity with an attached window. Pass `inScope = true` only when your app is required to request a signal. The disabled policy skips Google Play.
 
 ```kotlin
-import android.app.Activity
+import androidx.activity.ComponentActivity
 import io.github.michaelboeding.ageassurance.*
+import kotlinx.coroutines.Job
 
-suspend fun check(activity: Activity, inScope: Boolean): AgeCheckResult {
-    val policy = if (inScope) AgeCheckPolicy.REQUIRED_FOR_ELIGIBLE_USERS
-                 else AgeCheckPolicy.DISABLED
-    return AgeAssuranceKit.checkAge(activity, policy)
+class AccountActivity : ComponentActivity(), AgeAssuranceDelegate {
+    private var request: Job? = null
+    var result: AgeCheckResult? = null
+        private set
+
+    fun checkAge(inScope: Boolean) {
+        request?.cancel()
+        result = null
+        val policy = if (inScope) AgeCheckPolicy.REQUIRED_FOR_ELIGIBLE_USERS
+                     else AgeCheckPolicy.DISABLED
+        request = AgeAssuranceKit.checkAge(this, policy, delegate = this)
+    }
+
+    override fun onAgeCheckResult(result: AgeCheckResult) {
+        this.result = result
+    }
 }
 ```
 
-[DemoActivity](demo/src/main/kotlin/io/github/michaelboeding/ageassurance/demo/DemoActivity.kt) shows a complete call, lifecycle handling and UI previews. The app determines whether and when to run a check. The library switches to the main dispatcher, propagates coroutine cancellation and declines overlapping checks.
+The job runs in the activity’s lifecycle scope. The delegate receives at most one callback on the main thread. Cancellation, a stopped activity at delivery, or a closing activity suppresses the callback. Cancel the job and clear the previous result when accounts change.
 
-## Handle each result
+For a coroutine in a regular `Activity`, call `val result = AgeAssuranceKit.checkAge(activity, policy)`. The suspending overload propagates cancellation. In Compose, launch from an event or effect to avoid repeated requests.
+
+## Results
 
 | Result | Meaning |
 | --- | --- |
-| `Disabled` | No platform call occurred. |
-| `NotApplicable` | Play did not report mandatory sharing. The library skips the optional sharing flow. |
-| `Shared` | Read `result.range.lowerBound`, `upperBound` and optional `band`. |
-| `NotShared` | No range was shared. Respect this outcome. |
-| `VerificationRequired` | Ask the user to finish in the Play Store. Do not collect an ID yourself. |
-| `Unavailable` | Inspect `issue` for service, unsupported device, outdated components, ownership, presentation, busy, invalid response or transient errors. |
+| `Disabled` | Your app skipped the check. |
+| `NotApplicable` | Play did not report mandatory sharing. |
+| `Shared(range)` | Read `lowerBound`, `upperBound` and the optional `band`. |
+| `NotShared` | Play returned no permission to read a range. |
+| `VerificationRequired` | The user needs to complete verification through Google Play. |
+| `Unavailable(issue)` | The check could not finish. An overlapping request returns `IN_PROGRESS`. |
 
-Bands are `UNDER_13`, `FROM_13_TO_15`, `FROM_16_TO_17` and `ADULT`. The bounds are inclusive. A custom range spanning bands preserves both bounds and has a null band. Missing or conflicting data never produces an adult result.
+Only `Shared` provides age information. A range crossing 13, 16 or 18 keeps its original bounds and has a `null` band. The kit never stores results. Follow the [Play Age Signals terms](https://developer.android.com/google/play/age-signals/overview).
 
-For `VerificationRequired`, offer a user-initiated route to Google Play. If the store is unavailable, provide instructions instead. Never loop on a declined request. [Google's request flow](https://developer.android.com/google/play/age-signals/request-age-signals) explains the difference.
+## Preview and test
 
-## Optional sheets
+<img src="docs/compose.png" width="240" alt="Retry sheet in Jetpack Compose"> <img src="docs/views.png" width="240" alt="Retry dialog in Android Views">
 
-<p align="center">
-  <img src="docs/compose.png" alt="Jetpack Compose example with an optional retry sheet" width="258">
-  <img src="docs/views.png" alt="Material Views example with the same message" width="258">
-</p>
-
-These are screenshots from the demo. Play controls its own verification UI. The two app-owned sheets accept localized text, icons and callbacks. They inherit the app's Material theme and can be used independently.
-
-**Compose** — remove the sheet from composition when either callback fires.
-
-```kotlin
-import io.github.michaelboeding.ageassurance.compose.AgeNoticeSheet
-
-// Inside a composable with showNotice and retry supplied by the app
-if (showNotice) {
-    AgeNoticeSheet(
-        title = "Check unavailable",
-        message = "You can try again or continue with other features.",
-        dismissTitle = "Not now",
-        onDismiss = { showNotice = false },
-        actionTitle = "Try again",
-        onAction = { showNotice = false; retry() }
-    )
-}
-```
-
-**Android Views** — call from a foreground Activity. Dismiss the dialog in `onDestroy` if it is still open.
-
-```kotlin
-import io.github.michaelboeding.ageassurance.views.ageNoticeDialog
-
-val dialog = ageNoticeDialog(
-    activity = this,
-    title = "Check unavailable",
-    message = "You can try again or continue with other features.",
-    dismissTitle = "Not now",
-    actionTitle = "Try again",
-    onAction = ::retry
-)
-dialog.show()
-```
-
-## Build and test
-
-Open the repo in Android Studio and run **demo**. Live requests are off. The sample previews UI using synthetic scenarios, even on devices without Google Play.
+Google Play controls the system prompt. The [demo](demo/src/main/kotlin/io/github/michaelboeding/ageassurance/demo/DemoActivity.kt) uses sample data for these optional messages. Use `AgeNoticeSheet` with the Compose plugin or `ageNoticeDialog` with a Material 3 theme. Supply localized text and dismiss the dialog when the host is destroyed.
 
 ```sh
 ./gradlew testDebugUnitTest lintDebug :demo:assembleDebug
@@ -129,8 +91,6 @@ Open the repo in Android Studio and run **demo**. Live requests are off. The sam
 ./gradlew publish
 ```
 
-The second command needs a connected emulator or device. The instrumentation suite uses Google's `FakeAgeSignalsManager`. The last command writes a local Maven repository to `build/maven`. Test an authorized Play-distributed build with real regional settings before shipping. Sideloads can return `APP_NOT_OWNED`.
+Device tests use Google’s `FakeAgeSignalsManager`. The last command writes a local repository to `build/maven`. Test real signals in a Play-distributed build. Sideloads can return `APP_NOT_OWNED`.
 
-[Regional availability](https://developer.android.com/distribute/age-appropriate-experiences/regional-protections) · [Design and legal context](docs/WHY.md) · [Report a bug](https://github.com/michaelboeding/AgeAssuranceKit-Android/issues)
-
-Please use synthetic data in issues. The Gradle wrapper is separately covered by its [license](gradle/wrapper/LICENSE) and [notice](gradle/wrapper/NOTICE).
+[Gradle wrapper license](gradle/wrapper/LICENSE) · [Notice](gradle/wrapper/NOTICE)

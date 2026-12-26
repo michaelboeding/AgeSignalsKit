@@ -1,6 +1,6 @@
 package io.github.michaelboeding.ageassurance
 
-/** The host app must confirm scope first. Disabled bypasses every Play call. */
+/** DISABLED skips Play. Enable checks only when they apply to your app. */
 enum class AgeCheckPolicy { DISABLED, REQUIRED_FOR_ELIGIBLE_USERS }
 
 enum class AgeBand { UNDER_13, FROM_13_TO_15, FROM_16_TO_17, ADULT }
@@ -27,7 +27,7 @@ class SharedAgeRange private constructor(val lowerBound: Int?, val upperBound: I
     override fun hashCode() = 31 * lowerBound.hashCode() + upperBound.hashCode()
 
     companion object {
-        /** For tests and custom app previews. Reject missing or contradictory bounds. */
+        /** Returns null for empty, negative or reversed bounds. */
         fun fromBounds(lower: Int?, upper: Int?): SharedAgeRange? {
             if (lower == null && upper == null) return null
             if ((lower ?: 0) < 0 || (upper ?: Int.MAX_VALUE) < (lower ?: 0)) return null
@@ -41,7 +41,7 @@ enum class AgeCheckIssue {
     APP_NOT_OWNED, TEMPORARY_FAILURE, INVALID_RESPONSE, IN_PROGRESS, UNEXPECTED
 }
 
-/** Only Shared carries age information. None of the other outcomes implies adulthood. */
+/** Only Shared carries an age range. */
 sealed interface AgeCheckResult {
     data object Disabled : AgeCheckResult
     data object NotApplicable : AgeCheckResult

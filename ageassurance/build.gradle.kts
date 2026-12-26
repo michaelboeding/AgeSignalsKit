@@ -1,8 +1,12 @@
 android {
+    testOptions { targetSdk = 36 }
     defaultConfig { testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner" }
 }
 
 dependencies {
+    api("androidx.activity:activity:1.11.0")
+    api("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")
+    implementation("androidx.lifecycle:lifecycle-runtime:2.9.4")
     implementation("com.google.android.play:age-signals:0.0.6")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.10.2")

@@ -16,6 +16,7 @@ class AgeCheckTest {
         var applicable = true
         var status: Int? = AgeSignalsStatus.SHARED
         var bounds: Pair<Int?, Int?> = 13 to 15
+        var afterRead: () -> Unit = {}
         var beforeAccess: suspend () -> Unit = {}
         val calls = mutableListOf<String>()
         override fun canPresent() = present
@@ -30,6 +31,7 @@ class AgeCheckTest {
         }
         override suspend fun readBounds(): Pair<Int?, Int?> {
             calls += "bounds"
+            afterRead()
             return bounds
         }
     }
@@ -92,6 +94,13 @@ class AgeCheckTest {
         val fake = Fake().apply { beforeAccess = { present = false } }
         assertEquals(AgeCheckResult.Unavailable(AgeCheckIssue.PRESENTER_UNAVAILABLE), runner.check(enabled, fake))
         assertEquals(listOf("applicable"), fake.calls)
+    }
+
+    @Test fun losingActivityWhileReadingDiscardsTheRange() = runTest {
+        val fake = Fake().apply { afterRead = { present = false } }
+        val result = runner.check(enabled, fake)
+        assertEquals(AgeCheckResult.Unavailable(AgeCheckIssue.PRESENTER_UNAVAILABLE), result)
+        assertEquals(listOf("applicable", "access", "bounds"), fake.calls)
     }
 
     @Test fun cancellationPropagatesAndReleasesLock() = runTest {

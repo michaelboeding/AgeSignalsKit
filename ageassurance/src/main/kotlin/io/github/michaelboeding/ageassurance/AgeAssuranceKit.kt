@@ -1,6 +1,12 @@
 package io.github.michaelboeding.ageassurance
 
 import android.app.Activity
+import android.view.View
+import androidx.activity.ComponentActivity
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.lifecycleScope
+import com.google.android.play.agesignals.AgeSignalsManager
 import com.google.android.play.agesignals.AgeSignalsAccessRequest
 import com.google.android.play.agesignals.AgeSignalsException
 import com.google.android.play.agesignals.AgeSignalsManagerFactory
@@ -11,20 +17,38 @@ import com.google.android.play.agesignals.model.AgeSignalsStatus
 import com.google.android.play.agesignals.model.ApplicableAgeFeature
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 
-/** Stateless across checks. No Activity, ID, age, or account is retained between calls. */
+/** A single request delivers its result on the main thread. */
+fun interface AgeAssuranceDelegate {
+    fun onAgeCheckResult(result: AgeCheckResult)
+}
+
 object AgeAssuranceKit {
     private val coordinator = RequestCoordinator()
 
-    /**
-     * Call from a visible Activity in a lifecycle-bound coroutine. Cancellation propagates.
-     * The host determines scope before enabling checks. The SDK determines regional applicability.
-     */
+    /** Call from a visible screen. Cancelling the job or destroying the activity stops delivery. */
+    fun checkAge(
+        activity: ComponentActivity,
+        policy: AgeCheckPolicy,
+        delegate: AgeAssuranceDelegate
+    ): Job = activity.lifecycleScope.launch(Dispatchers.Main) {
+        val result = checkAge(activity, policy)
+        ensureActive()
+        if (!activity.isFinishing && !activity.isDestroyed &&
+            activity.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
+        ) {
+            delegate.onAgeCheckResult(result)
+        }
+    }
+
+    /** Coroutine entry point for any foreground Activity. */
     suspend fun checkAge(activity: Activity, policy: AgeCheckPolicy): AgeCheckResult {
         currentCoroutineContext().ensureActive()
         if (policy == AgeCheckPolicy.DISABLED) return AgeCheckResult.Disabled
@@ -43,14 +67,20 @@ internal interface SignalSource {
 
 internal class PlaySource(
     private val activity: Activity,
-    injected: com.google.android.play.agesignals.AgeSignalsManager? = null
+    injected: AgeSignalsManager? = null
 ) : SignalSource {
     private val manager by lazy {
         injected ?: AgeSignalsManagerFactory.create(activity.applicationContext)
     }
 
-    override fun canPresent() = !activity.isFinishing && !activity.isDestroyed &&
-        activity.window?.decorView?.isAttachedToWindow == true
+    override fun canPresent(): Boolean {
+        if (activity.isFinishing || activity.isDestroyed) return false
+        if (activity is LifecycleOwner && !activity.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
+            return false
+        }
+        val decor = activity.window?.decorView ?: return false
+        return decor.isAttachedToWindow && decor.windowVisibility == View.VISIBLE
+    }
 
     override suspend fun isApplicable(): Boolean {
         val request = ApplicableAgeFeaturesRequest.builder().build()
@@ -71,6 +101,7 @@ internal class PlaySource(
 
 internal class RequestCoordinator {
     private val lock = Mutex()
+    private val missingPresenter = AgeCheckResult.Unavailable(AgeCheckIssue.PRESENTER_UNAVAILABLE)
 
     suspend fun check(policy: AgeCheckPolicy, source: SignalSource): AgeCheckResult {
         val context = currentCoroutineContext()
@@ -78,21 +109,22 @@ internal class RequestCoordinator {
         if (policy == AgeCheckPolicy.DISABLED) return AgeCheckResult.Disabled
         if (!lock.tryLock()) return AgeCheckResult.Unavailable(AgeCheckIssue.IN_PROGRESS)
         try {
-            if (!source.canPresent()) return AgeCheckResult.Unavailable(AgeCheckIssue.PRESENTER_UNAVAILABLE)
+            if (!source.canPresent()) return missingPresenter
             val applicable = source.isApplicable()
             context.ensureActive()
             if (!applicable) return AgeCheckResult.NotApplicable
-            if (!source.canPresent()) return AgeCheckResult.Unavailable(AgeCheckIssue.PRESENTER_UNAVAILABLE)
+            if (!source.canPresent()) return missingPresenter
 
             val status = source.accessStatus()
             context.ensureActive()
+            if (!source.canPresent()) return missingPresenter
             return when (status) {
                 AgeSignalsStatus.NOT_SHARED -> AgeCheckResult.NotShared
                 AgeSignalsStatus.VERIFICATION_REQUIRED -> AgeCheckResult.VerificationRequired
                 AgeSignalsStatus.SHARED -> {
-                    if (!source.canPresent()) return AgeCheckResult.Unavailable(AgeCheckIssue.PRESENTER_UNAVAILABLE)
                     val (lower, upper) = source.readBounds()
                     context.ensureActive()
+                    if (!source.canPresent()) return missingPresenter
                     val range = SharedAgeRange.fromBounds(lower, upper)
                         ?: return AgeCheckResult.Unavailable(AgeCheckIssue.INVALID_RESPONSE)
                     AgeCheckResult.Shared(range)

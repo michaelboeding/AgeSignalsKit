@@ -13,32 +13,30 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.lifecycleScope
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import io.github.michaelboeding.ageassurance.*
 import io.github.michaelboeding.ageassurance.compose.AgeNoticeSheet
 import io.github.michaelboeding.ageassurance.views.ageNoticeDialog
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.launch
 
-class DemoActivity : ComponentActivity() {
-    // Confirm scope before opting in. This app never calls Play in its default configuration.
-    private val policy = AgeCheckPolicy.DISABLED
+class DemoActivity : ComponentActivity(), AgeAssuranceDelegate {
     private var viewSheet: BottomSheetDialog? = null
     private var check: Job? = null
-    private var status by mutableStateOf("Checks are off")
+    private var status by mutableStateOf("Checks off")
 
     private fun runCheck() {
         if (check?.isActive == true) return
-        check = lifecycleScope.launch {
-            status = when (AgeAssuranceKit.checkAge(this@DemoActivity, policy)) {
-                AgeCheckResult.Disabled -> "Checks are off"
-                AgeCheckResult.NotApplicable -> "Outside scope"
-                AgeCheckResult.NotShared -> "Range not shared"
-                AgeCheckResult.VerificationRequired -> "Finish the check in Google Play"
-                is AgeCheckResult.Shared -> "Range received"
-                is AgeCheckResult.Unavailable -> "Check unavailable"
-            }
+        check = AgeAssuranceKit.checkAge(this, AgeCheckPolicy.DISABLED, delegate = this)
+    }
+
+    override fun onAgeCheckResult(result: AgeCheckResult) {
+        status = when (result) {
+            AgeCheckResult.Disabled -> "Checks off"
+            AgeCheckResult.NotApplicable -> "Outside scope"
+            AgeCheckResult.NotShared -> "No range shared"
+            AgeCheckResult.VerificationRequired -> "Finish the check in Google Play"
+            is AgeCheckResult.Shared -> "Range received"
+            is AgeCheckResult.Unavailable -> "Check unavailable"
         }
     }
 
@@ -50,7 +48,6 @@ class DemoActivity : ComponentActivity() {
                 Playground()
             }
         }
-        // A store request needs a visible, attached Activity.
         window.decorView.post {
             if (!isFinishing && !isDestroyed) {
                 runCheck()
@@ -71,26 +68,26 @@ class DemoActivity : ComponentActivity() {
                 Card(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text(status, style = MaterialTheme.typography.titleLarge)
-                        Text("The demo starts with live requests disabled. Preview the app’s response with sample data.")
+                        Text("This demo uses sample data. It never requests your age range.")
                     }
                 }
-                Text("Explore outcomes", style = MaterialTheme.typography.titleMedium)
+                Text("Compose", style = MaterialTheme.typography.titleMedium)
                 Button(onClick = { declined = false; showing = true }, modifier = Modifier.fillMaxWidth()) {
-                    Text("Temporary error · Compose")
+                    Text("Temporary error")
                 }
                 OutlinedButton(onClick = { declined = true; showing = true }, modifier = Modifier.fillMaxWidth()) {
-                    Text("Sharing declined · Compose")
+                    Text("Sharing declined")
                 }
+                Text("Views", style = MaterialTheme.typography.titleMedium)
                 OutlinedButton(onClick = ::showViewNotice, modifier = Modifier.fillMaxWidth()) {
-                    Text("Temporary error · Views")
+                    Text("Temporary error")
                 }
-                Text("A shared range can be handled silently. Your app decides when a notice is useful.")
             }
         }
         if (showing) {
             AgeNoticeSheet(
-                title = if (declined) "Age range not shared" else "Check unavailable",
-                message = if (declined) "You can continue using the rest of the app." else message,
+                title = if (declined) "No range shared" else "Check unavailable",
+                message = if (declined) "You can keep using the rest of the app." else message,
                 dismissTitle = if (declined) "Done" else "Not now",
                 onDismiss = { showing = false },
                 actionTitle = if (declined) null else "Try again",
@@ -100,7 +97,7 @@ class DemoActivity : ComponentActivity() {
         }
     }
 
-    private val message = "We couldn’t get your age range. You can try again or continue with other features."
+    private val message = "We couldn’t get your age range. Try again later."
 
     private fun showViewNotice() {
         viewSheet?.dismiss()

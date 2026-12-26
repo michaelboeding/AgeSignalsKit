@@ -9,10 +9,7 @@ import androidx.annotation.MainThread
 import androidx.core.view.ViewCompat
 import com.google.android.material.bottomsheet.BottomSheetDialog
 
-/**
- * Create, but do not show, an optional Material sheet. Use a Material theme and localized strings.
- * The Activity owns the dialog and its lifecycle. The action dismisses before invoking the callback.
- */
+/** Call show() on the returned dialog. The action runs after dismissal. */
 @MainThread
 fun ageNoticeDialog(
     activity: Activity,

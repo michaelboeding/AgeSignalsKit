@@ -11,10 +11,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 
-/**
- * An optional app message, independent of Play. Supply localized strings and a decorative icon.
- * The calling composable owns state and should remove the sheet on either callback.
- */
+/** Remove the sheet from composition in both onDismiss and onAction. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AgeNoticeSheet(
