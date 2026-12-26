@@ -19,4 +19,4 @@ A missing range tells you nothing about age. A shared range can be self-declared
 - **Apple**  [Regions and OS versions](https://developer.apple.com/support/age-assurance/) · [Declared Age Range](https://developer.apple.com/documentation/declaredagerange/requesting-people-share-their-age-range-with-your-app)
 - **Google Play**  [Regions](https://developer.android.com/distribute/age-appropriate-experiences/regional-protections) · [Terms and data safety](https://developer.android.com/google/play/age-signals/overview) · [Request flow](https://developer.android.com/google/play/age-signals/request-age-signals)
 
-[Swift](https://github.com/michaelboeding/AgeAssuranceKit-Swift) · [Kotlin](https://github.com/michaelboeding/AgeAssuranceKit-Android)
+[AgeRangeKit for Apple platforms](https://github.com/michaelboeding/AgeRangeKit) · [AgeSignalsKit for Google Play](https://github.com/michaelboeding/AgeSignalsKit)

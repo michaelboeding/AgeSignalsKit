@@ -1,19 +1,19 @@
-# AgeAssuranceKit for Android
+# AgeSignalsKit
 
 Request an age range from Google Play in Kotlin. The core library checks whether mandatory sharing applies, requests access and reads the range only when Play reports `SHARED`.
 
-[When to use it](docs/WHY.md) · [Example app](demo/src/main/kotlin/io/github/michaelboeding/ageassurance/demo/DemoActivity.kt) · [Swift version](https://github.com/michaelboeding/AgeAssuranceKit-Swift) · [MIT](LICENSE)
+[When to use it](docs/WHY.md) · [Customize the sheet](#customize-the-sheet) · [Example app](demo/src/main/kotlin/io/github/michaelboeding/ageassurance/demo/DemoActivity.kt) · [AgeRangeKit for Apple platforms](https://github.com/michaelboeding/AgeRangeKit) · [MIT](LICENSE)
 
 ## Install
 
-Add the pinned Maven repository to your existing `settings.gradle.kts` repositories.
+The library keeps the same `io.github.michaelboeding` coordinates. Add the pinned Maven repository to your existing `settings.gradle.kts` repositories.
 
 ```kotlin
 dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
-        maven("https://raw.githubusercontent.com/michaelboeding/AgeAssuranceKit-Android/a427ebb10e4d6efcfe510eeb9ae4bc6aa59c5496/") {
+        maven("https://raw.githubusercontent.com/michaelboeding/AgeSignalsKit/b5e90704928a1107575e818bd281117bd683bc3c/") {
             content { includeGroup("io.github.michaelboeding") }
         }
     }
@@ -24,15 +24,15 @@ Add the core library to your app’s `build.gradle.kts`. The two UI modules are 
 
 ```kotlin
 dependencies {
-    implementation("io.github.michaelboeding:ageassurance:0.2.0")
+    implementation("io.github.michaelboeding:ageassurance:0.3.0")
 
     // Optional UI
-    implementation("io.github.michaelboeding:ageassurance-compose:0.2.0")
-    implementation("io.github.michaelboeding:ageassurance-views:0.2.0")
+    implementation("io.github.michaelboeding:ageassurance-compose:0.3.0")
+    implementation("io.github.michaelboeding:ageassurance-views:0.3.0")
 }
 ```
 
-Requires AndroidX and API 24+ with Play Age Signals 0.0.6. The sample builds with JDK 17, Kotlin 2.2.20 and compile SDK 36. For a local install, extract the [Maven ZIP](https://github.com/michaelboeding/AgeAssuranceKit-Android/releases/tag/0.2.0) and replace the repository URL with the directory containing `io/`.
+Requires AndroidX and API 24+ with Play Age Signals 0.0.6. The sample builds with JDK 17, Kotlin 2.2.20 and compile SDK 36. For a local install, extract the [Maven ZIP](https://github.com/michaelboeding/AgeSignalsKit/releases/tag/0.3.0) and replace the repository URL with the directory containing `io/`.
 
 ## Use a delegate
 
@@ -79,15 +79,56 @@ For a coroutine in a regular `Activity`, call `val result = AgeAssuranceKit.chec
 
 Only `Shared` provides age information. A range crossing 13, 16 or 18 keeps its original bounds and has a `null` band. The kit never stores results. Follow the [Play Age Signals terms](https://developer.android.com/google/play/age-signals/overview).
 
+## Customize the sheet
+
+The optional notices belong to your app. Google Play controls its own prompts. Omit `style` for the Material defaults. Turn on **Custom style** in the [demo](demo/src/main/kotlin/io/github/michaelboeding/ageassurance/demo/DemoActivity.kt) to compare the two appearances.
+
+| | Default | Custom |
+| --- | --- | --- |
+| Compose | <img src="docs/compose.png" width="205" alt="Default Compose sheet"> | <img src="docs/compose-custom.png" width="205" alt="Centered Compose sheet with a mint button"> |
+| Views | <img src="docs/views.png" width="205" alt="Default Views dialog"> | <img src="docs/views-custom.png" width="205" alt="Centered Views dialog with a mint button"> |
+
+### Compose
+
+```kotlin
+import androidx.compose.ui.graphics.Color
+import io.github.michaelboeding.ageassurance.compose.AgeNoticeSheet
+import io.github.michaelboeding.ageassurance.compose.AgeNoticeSheetStyle
+
+val style = AgeNoticeSheetStyle(
+    tint = Color(0xFF72E6D4), background = Color(0xFF102D3B),
+    titleColor = Color.White, messageColor = Color(0xFFD2E0E5),
+    actionTextColor = Color.Black, centered = true
+)
+```
+
+Pass `style` to `AgeNoticeSheet` along with the strings and callbacks. Supply an `icon` composable or omit it. Set `showsGrabber = false` to hide the handle. Remove the sheet from composition on dismiss and on action.
+
+### Views
+
+```kotlin
+import android.graphics.Color
+import io.github.michaelboeding.ageassurance.views.AgeNoticeDialogStyle
+import io.github.michaelboeding.ageassurance.views.ageNoticeDialog
+
+val style = AgeNoticeDialogStyle(
+    tint = Color.rgb(114, 230, 212), background = Color.rgb(16, 45, 59),
+    titleColor = Color.WHITE, messageColor = Color.LTGRAY,
+    actionTextColor = Color.BLACK, centered = true
+)
+```
+
+Pass `style` to `ageNoticeDialog` and call `show()`. Use resolved colors, a drawable resource for `icon`, and `tintIcon = false` for a full-color logo. Set `theme` to a Material bottom sheet theme for custom typography and corners. Dismiss the dialog when the host is destroyed.
+
+Both APIs accept localized text and an optional second button. Supply both `actionTitle` and `onAction` to show it.
+
 ## Preview and test
 
-<img src="docs/compose.png" width="240" alt="Retry sheet in Jetpack Compose"> <img src="docs/views.png" width="240" alt="Retry dialog in Android Views">
-
-Google Play controls the system prompt. The [demo](demo/src/main/kotlin/io/github/michaelboeding/ageassurance/demo/DemoActivity.kt) uses sample data for these optional messages. Use `AgeNoticeSheet` with the Compose plugin or `ageNoticeDialog` with a Material 3 theme. Supply localized text and dismiss the dialog when the host is destroyed.
+Run the demo with the Compose plugin and a Material 3 theme. It uses sample data and skips live requests.
 
 ```sh
 ./gradlew testDebugUnitTest lintDebug :demo:assembleDebug
-./gradlew :ageassurance:connectedDebugAndroidTest
+./gradlew :ageassurance:connectedDebugAndroidTest :demo:connectedDebugAndroidTest
 ./gradlew publish
 ```
 
