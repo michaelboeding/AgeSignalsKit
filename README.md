@@ -1,5 +1,5 @@
-# AgeAssuranceKit • Android Maven repository
+# AgeAssuranceKit for Android
 
-Generated Gradle publications for version 0.1.0. This branch contains the core, Compose and Views libraries, their source jars, POMs, Gradle metadata and checksums. The Google Play SDK resolves from Google's Maven repository.
+This Maven repository contains the core, Compose and Views artifacts with sources and checksums. Gradle downloads Play Age Signals from Google’s Maven repository.
 
-[Installation, sample and source](https://github.com/michaelboeding/AgeAssuranceKit-Android/tree/main) · [Why use this?](https://github.com/michaelboeding/AgeAssuranceKit-Android/blob/main/docs/WHY.md)
+[Install](https://github.com/michaelboeding/AgeAssuranceKit-Android#install) · [Source](https://github.com/michaelboeding/AgeAssuranceKit-Android) · [When to use it](https://github.com/michaelboeding/AgeAssuranceKit-Android/blob/main/docs/WHY.md)
