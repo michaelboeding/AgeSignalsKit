@@ -1,0 +1,152 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "io.github.michaelboeding",
+    "module": "ageassurance",
+    "version": "0.3.0",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "8.13"
+    }
+  },
+  "variants": [
+    {
+      "name": "releaseVariantReleaseApiPublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-api"
+      },
+      "dependencies": [
+        {
+          "group": "androidx.activity",
+          "module": "activity",
+          "version": {
+            "requires": "1.11.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-coroutines-core",
+          "version": {
+            "requires": "1.10.2"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.2.20"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "ageassurance-0.3.0.aar",
+          "url": "ageassurance-0.3.0.aar",
+          "size": 31507,
+          "sha512": "6f4edafa77b7304f5812eaafad1fc3c7048d971bc7970d406f0881824b6acc8f97eac81ab90ceea60caad1b22d7a400c471bd1624bc352152f239c65579d60eb",
+          "sha256": "319c847ea809c2f2982f950027603ef4138d57663fb437644605e898329f4715",
+          "sha1": "fb3f081b4919a01f2ae60589c074322316b0c583",
+          "md5": "c8bf909c88c73f515e37111a5cab0659"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseRuntimePublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "androidx.lifecycle",
+          "module": "lifecycle-runtime",
+          "version": {
+            "requires": "2.9.4"
+          }
+        },
+        {
+          "group": "com.google.android.play",
+          "module": "age-signals",
+          "version": {
+            "requires": "0.0.6"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-coroutines-android",
+          "version": {
+            "requires": "1.10.2"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-coroutines-play-services",
+          "version": {
+            "requires": "1.10.2"
+          }
+        },
+        {
+          "group": "androidx.activity",
+          "module": "activity",
+          "version": {
+            "requires": "1.11.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-coroutines-core",
+          "version": {
+            "requires": "1.10.2"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.2.20"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "ageassurance-0.3.0.aar",
+          "url": "ageassurance-0.3.0.aar",
+          "size": 31507,
+          "sha512": "6f4edafa77b7304f5812eaafad1fc3c7048d971bc7970d406f0881824b6acc8f97eac81ab90ceea60caad1b22d7a400c471bd1624bc352152f239c65579d60eb",
+          "sha256": "319c847ea809c2f2982f950027603ef4138d57663fb437644605e898329f4715",
+          "sha1": "fb3f081b4919a01f2ae60589c074322316b0c583",
+          "md5": "c8bf909c88c73f515e37111a5cab0659"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseSourcePublication",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "ageassurance-0.3.0-sources.jar",
+          "url": "ageassurance-0.3.0-sources.jar",
+          "size": 3848,
+          "sha512": "0371b1026a8328248710cf053159daea56588429be50847313a192507fe457b883cec7600a1576c179b52a80d1b70fee7a374a78d137c437be19ff1b7a9d1d7f",
+          "sha256": "047825870557e31aa34d41d7d57124779f00fbe82b76924a7ef2a637554e3f48",
+          "sha1": "aad7c777abc541327d8f43390507f22f4501fed8",
+          "md5": "f43292c621c05e9c58b5c1bfe66dcc84"
+        }
+      ]
+    }
+  ]
+}
